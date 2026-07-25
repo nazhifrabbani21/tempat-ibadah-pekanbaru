@@ -1,0 +1,23 @@
+{
+  "name": "tempat-ibadah-pekanbaru",
+  "version": "1.0.0",
+  "description": "Sistem pemetaan tempat ibadah (masjid, gereja, vihara, klenteng, pura) di Kota Pekanbaru berbasis peta interaktif.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node database/seed.js"
+  },
+  "keywords": ["gis", "pemetaan", "tempat-ibadah", "pekanbaru", "leaflet", "express"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^4.22.2",
+    "express-session": "^1.19.0"
+  }
+}

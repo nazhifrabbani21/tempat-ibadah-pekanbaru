@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panel Admin — Peta Tempat Ibadah Pekanbaru</title>
+
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar__brand">
+      <a href="/" class="topbar__mark" style="cursor:pointer;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2 L14.6 9.2 L22 9.6 L16.2 14.4 L18.2 21.6 L12 17.4 L5.8 21.6 L7.8 14.4 L2 9.6 L9.4 9.2 Z"/>
+          <circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/>
+        </svg>
+      </a>
+      <div class="topbar__brand-text">
+        <h1>Panel Admin</h1>
+        <span>Peta Tempat Ibadah Pekanbaru</span>
+      </div>
+    </div>
+    <div class="topbar__right" id="topbar-right"></div>
+  </header>
+
+  <!-- ============================ LOGIN ============================ -->
+  <div class="login-wrap" id="login-view">
+    <form class="login-card" id="login-form" novalidate>
+      <div class="login-card__mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1>Masuk Admin</h1>
+      <p class="sub">Kelola data tempat ibadah Kota Pekanbaru</p>
+
+      <div class="login-error" id="login-error"></div>
+
+      <div class="field">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" name="username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn--primary btn--block" id="login-submit">Masuk</button>
+
+      <p class="login-hint">Akun bawaan: <code>admin</code> / <code>admin123</code><br/>Segera ganti password setelah masuk pertama kali.</p>
+    </form>
+  </div>
+
+  <!-- ============================ DASHBOARD ============================ -->
+  <div class="dashboard" id="dashboard-view" hidden>
+    <div class="dashboard__toolbar">
+      <button type="button" class="btn btn--primary" id="btn-tambah">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tambah Tempat Ibadah
+      </button>
+      <div class="search-box" style="max-width:280px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="admin-search" placeholder="Cari nama atau alamat…" autocomplete="off" />
+      </div>
+      <div class="dashboard__spacer"></div>
+    </div>
+
+    <div class="dashboard__meta" id="dashboard-meta">Memuat data…</div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Jenis</th>
+            <th>Kecamatan</th>
+            <th class="col-alamat">Alamat</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="data-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================ MODAL: TAMBAH/EDIT ============================ -->
+<div class="modal-overlay" id="form-overlay">
+  <div class="modal modal--wide">
+    <div class="modal__head">
+      <h2 id="form-title">Tambah Tempat Ibadah</h2>
+      <button type="button" class="modal__close" id="form-close" aria-label="Tutup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <form id="tempat-form">
+        <input type="hidden" id="f-id" />
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="field">
+            <label for="f-nama">Nama Tempat Ibadah *</label>
+            <input type="text" id="f-nama" required placeholder="cth. Masjid Al-Ikhlas" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="f-jenis">Jenis *</label>
+              <select id="f-jenis" required>
+                <option value="">Pilih jenis…</option>
+                <option>Masjid</option>
+                <option>Gereja Protestan</option>
+                <option>Gereja Katolik</option>
+                <option>Vihara</option>
+                <option>Klenteng</option>
+                <option>Pura</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-kecamatan">Kecamatan</label>
+              <input type="text" id="f-kecamatan" placeholder="cth. Tampan" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-alamat">Alamat *</label>
+            <input type="text" id="f-alamat" required placeholder="Jalan, kelurahan…" />
+          </div>
+
+          <div class="field">
+            <label>Titik Lokasi * <span style="font-weight:400; text-transform:none; letter-spacing:0;">(klik peta untuk menandai titik)</span></label>
+            <div class="mini-map-picker" id="mini-map"></div>
+            <div class="field-row" style="margin-top:8px;">
+              <input type="number" step="any" id="f-lat" placeholder="Latitude" required />
+              <input type="number" step="any" id="f-lng" placeholder="Longitude" required />
+            </div>
+            <div class="mini-map-hint">Klik/geser pin di peta, atau ketik koordinat langsung. Contoh area Pekanbaru: lat 0.45–0.62, lng 101.38–101.51.</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="f-kontak">Kontak</label>
+              <input type="text" id="f-kontak" placeholder="No. telepon (opsional)" />
+            </div>
+            <div class="field">
+              <label for="f-jam">Jam Operasional</label>
+              <input type="text" id="f-jam" placeholder="cth. Buka 24 jam" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-deskripsi">Deskripsi</label>
+            <textarea id="f-deskripsi" placeholder="Deskripsi singkat (opsional)"></textarea>
+          </div>
+        </div>
+
+        <p class="login-error" id="form-error" style="margin-top:14px;"></p>
+      </form>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--outline" id="form-batal">Batal</button>
+      <button type="submit" form="tempat-form" class="btn btn--primary" id="form-submit">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL: KONFIRMASI HAPUS ============================ -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal__body" style="padding-top:26px;">
+      <div class="confirm-box">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <p>Yakin ingin menghapus data ini?<strong id="confirm-nama"></strong></p>
+        <p style="font-size:12.5px; color:var(--color-ink-faint); margin-top:6px;">Tindakan ini tidak bisa dibatalkan.</p>
+      </div>
+    </div>
+    <div class="modal__foot" style="justify-content:center;">
+      <button type="button" class="btn btn--outline" id="confirm-batal">Batal</button>
+      <button type="button" class="btn btn--danger" id="confirm-hapus">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ MODAL: GANTI PASSWORD ============================ -->
+<div class="modal-overlay" id="password-overlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal__head">
+      <h2>Ganti Password</h2>
+      <button type="button" class="modal__close" id="password-close" aria-label="Tutup">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <form id="password-form">
+        <p class="login-error" id="password-error"></p>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="pw-lama">Password Lama</label>
+          <input type="password" id="pw-lama" required />
+        </div>
+        <div class="field">
+          <label for="pw-baru">Password Baru (min. 6 karakter)</label>
+          <input type="password" id="pw-baru" required minlength="6" />
+        </div>
+      </form>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--outline" id="password-batal">Batal</button>
+      <button type="submit" form="password-form" class="btn btn--primary">Simpan Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
